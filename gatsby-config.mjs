@@ -7,7 +7,53 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const config = {
   trailingSlash: 'never',
+  siteMetadata: {
+    title: 'Blair Nangle\'s Blog',
+    description: 'Blog posts by Blair Nangle',
+    siteUrl: 'https://blairnangle.com',
+  },
   plugins: [
+    {
+      resolve: 'gatsby-plugin-feed',
+      options: {
+        feeds: [
+          {
+            title: 'Blair Nangle\'s Blog',
+            output: '/rss.xml',
+            feed_url: 'https://blairnangle.com/rss.xml',
+            language: 'en',
+            query: `{
+              allMdx(
+                filter: {fields: {type: {eq: "post"}}, frontmatter: {publish: {eq: true}}}
+                sort: {frontmatter: {date: DESC}}
+              ) {
+                nodes {
+                  frontmatter {
+                    title
+                    date
+                    excerpt
+                  }
+                  fields {
+                    slug
+                  }
+                }
+              }
+            }`,
+            serialize: ({ query: { site, allMdx } }) => allMdx.nodes.map(({ frontmatter, fields }) => {
+              const url = `${site.siteMetadata.siteUrl}${fields.slug.replace(/\/$/, '')}`;
+
+              return {
+                title: frontmatter.title,
+                description: frontmatter.excerpt,
+                date: frontmatter.date,
+                url,
+                guid: url,
+              };
+            }),
+          },
+        ],
+      },
+    },
     {
       resolve: 'gatsby-plugin-styled-components',
     },
