@@ -230,6 +230,18 @@ const GlobalStyle = createGlobalStyle`
     height: auto;
   }
 
+  .excalidraw-diagram--full-width {
+    width: 100%;
+    background: ${({ theme }) => theme.diagramCardBg};
+    padding: ${({ theme }) => theme.diagramCardPadding};
+    border-radius: 8px;
+  }
+
+  .excalidraw-diagram--full-width svg {
+    background: transparent;
+    padding: 0;
+  }
+
   /* Dark-mode adjustments for Prism (light prism.css is imported globally). */
   html[data-theme='dark'] {
     code[class*="language-"],

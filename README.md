@@ -24,6 +24,38 @@ To ensure content is server-side rendered locally (as it is in production):
 ./run-production-build-local.sh
 ```
 
+## Diagrams
+
+Blog posts can include [Excalidraw](https://excalidraw.com/) diagrams. The
+editable source is committed alongside each post and rendered to an inline SVG:
+
+1. Draw at [excalidraw.com](https://excalidraw.com/) and **Save to file** to get
+   a `.excalidraw` file.
+2. Place it next to the post's `index.mdx` (e.g. `pipeline.excalidraw`).
+   The source must be plain Excalidraw JSON. For Obsidian drawings, export as
+   `.excalidraw` JSON first; renaming an `.excalidraw.md` file does not convert
+   its compressed drawing data. Keep Obsidian Markdown files outside the posts
+   directory, where Gatsby would otherwise treat them as blog content.
+3. Render every diagram to a co-located `*.excalidraw.svg`:
+
+   ```shell
+   npm run diagrams
+   ```
+
+4. Import the generated SVG in the post and use it as a component:
+
+   ```markdown
+   import Pipeline from './pipeline.excalidraw.svg';
+
+    <div className="excalidraw-diagram">
+      <Pipeline />
+    </div>
+   ```
+
+Commit both the `.excalidraw` source and the generated `.excalidraw.svg`. The
+render step uses a headless browser locally (via the `puppeteer` dev
+dependency), so the production build only ever consumes the committed SVG.
+
 ## License
 
 Distributed under an [MIT License](./LICENSE).

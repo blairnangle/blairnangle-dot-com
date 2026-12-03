@@ -1,7 +1,9 @@
-import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
+import { prepareTextElements } from './excalidraw-text.mjs';
+import { parseExcalidrawScene } from './excalidraw-scene.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTS_DIR = join(__dirname, '..', 'src', 'content', 'posts', 'blog');
@@ -32,6 +34,12 @@ async function main() {
     return;
   }
 
+  // Validate every source before launching the browser or writing any SVGs.
+  const scenes = await Promise.all(files.map(async (file) => ({
+    file,
+    scene: parseExcalidrawScene(await readFile(file, 'utf8'), file),
+  })));
+
   const browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();
 
@@ -42,16 +50,8 @@ async function main() {
 
   let rendered = 0;
 
-  for (const file of files) {
-    const raw = await readFile(file, 'utf8');
-    let scene;
-    try {
-      scene = JSON.parse(raw);
-    } catch (e) {
-      console.error(`Skipping ${file}: not valid JSON (${e.message})`);
-      continue;
-    }
-
+  for (const { file, scene } of scenes) {
+    const elements = await page.evaluate(prepareTextElements, scene.elements || []);
     const svgString = await page.evaluate(async (sceneData) => {
       const svg = await window.ExcalidrawUtils.exportToSvg({
         elements: sceneData.elements || [],
@@ -62,8 +62,19 @@ async function main() {
         },
         files: sceneData.files || null,
       });
+      // Keep binary strings monospaced even when Cascadia isn't installed.
+      svg.querySelectorAll('text').forEach((text) => {
+        if (text.getAttribute('font-family') === 'Cascadia, Segoe UI Emoji') {
+          text.setAttribute('font-family', 'Cascadia, Segoe UI Emoji, monospace');
+        }
+      });
       return svg.outerHTML;
-    }, scene);
+    }, { ...scene, elements });
+
+    if (/NaN|Infinity/.test(svgString)) {
+      await browser.close();
+      throw new Error(`Invalid SVG coordinates while rendering ${file}`);
+    }
 
     const outPath = join(
       dirname(file),
