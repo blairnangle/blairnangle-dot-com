@@ -1,0 +1,133 @@
+---
+title: "An intuitive explanation of HyperLogLog"
+date: "2026-12-03"
+publish: true
+excerpt: "A conceptual explainer of the HyperLogLog algorithm, using minimal maths and no code."
+---
+
+This is my attempt at writing a conceptual explainer for the HyperLogLog algorithm, using minimal maths and no code, for my future self.
+
+---
+
+## Why
+
+Starting with the problem. Say you need to count the unique values from a very large collection of data.
+
+Let's use user ids as an example. Suppose we get a billion page views per day, and we want to work out the number of unique visitors.
+
+Naively pulling this data into something like a set and then taking the length uses too much memory — storing hundreds of millions of user ids can easily take tens of gigabytes.
+
+## What
+
+HyperLogLog uses pretty basic maths and some neat tricks to give us ~98% accuracy using a *tiny* amount of memory (a typical sketch takes around 12 KB, regardless of how many billions of visitors you count).
+
+## How
+
+### Hashing
+
+We use a hash function to convert each value to a sequence of 0s and 1s. The hash function must have a couple of properties.
+
+#### Deterministic
+
+The same input value ends up in the same output every time.
+
+#### Uniform
+
+Every bit in the output behaves as if it were a **fair coin flip**.
+
+#### Avalanche effect
+
+Follows from uniformity. Changing one character in the input will flip about half of the output bits.
+
+import Hash from './hash.excalidraw.svg';
+
+<div className="excalidraw-diagram excalidraw-diagram--full-width">
+  <Hash />
+</div>
+
+### Bucketing
+
+We put each output into a bucket according to its "address". Its address is just the first $p$ bits of the output. Each bucket has a unique "address".
+
+This bucketing gives us more "guesses" (think: wisdom of the crowd) at the distinct number of user ids - more on that later.
+
+Our hash function scrambles inputs uniformly, which means that we can rely on our outputs to be evenly distributed across buckets.
+
+We call the number of buckets $m$ and $m$ is a function of the number of "address bits" $p$ (for precision) we use from the front of each value:
+$$
+m = 2 ^ p
+$$
+For example, $p = 4$ gives us 16 buckets. For each hashed value, we also calculate its **rank**: the position of the first `1` in the remaining bits — equivalently, the number of leading zeroes plus 1 (leaving `0` to represent an empty bucket).
+
+I lied in the previous step. We don't actually store the hashed values according to each value's address prefix. Each bucket only keeps track of the largest *rank* it has seen thus far. This is how we can keep the memory footprint tiny.
+
+import Rank from './rank.excalidraw.svg';
+
+<div className="excalidraw-diagram">
+  <Rank />
+</div>
+
+What use is the largest rank the bucket has seen? Well, we return to the *uniform* property of our hash function and use that rank value as a way to guess how many distinct values the bucket "holds".
+
+The fact that each bit of the output is equally likely to be a 0 or 1 allows us to use the following logic: if the "rarest" value we've seen has rank $r$ (i.e. $r - 1$ leading zeroes before the first `1`), then we can estimate that this bucket has seen $2 ^ r$ items in total. Think back to the fair coin flip: seeing `00001…` (rank 5) is like flipping 4 tails before a heads — a 1-in-32 ($2^5$) event — so if that's the rarest streak a bucket has seen, it has probably seen around 32 distinct items.
+
+After `user_43` and `user_42`, bucket 0 holds rank 5 and bucket 9 holds rank 1. Now `user_425` arrives with rank 6 for bucket 0, so its stored rank increases. Meanwhile, `user_202` has rank 1 for bucket 9, so that bucket stays unchanged: the incoming rank must be strictly greater to replace the stored rank.
+
+import RankUpdates from './rank-updates.excalidraw.svg';
+
+<div className="excalidraw-diagram">
+  <RankUpdates />
+</div>
+
+Remembering that our hash function is deterministic, and that duplicates have no impact on a bucket's rank, distinctness is implicit.
+
+### Sketch
+
+Once we have bucketed all of our hashed user ids, we are left with a "sketch". A sketch is just some reductive representation of our data. Here, specifically, it is an array of buckets, each reduced to its max rank.
+
+import SketchManyValues from './sketch-many-values.excalidraw.svg';
+
+<div className="excalidraw-diagram">
+  <SketchManyValues />
+</div>
+
+### Processing the sketch
+
+First, we turn each bucket's max rank $r$ into that bucket's own estimate $e_i = 2^r$:
+
+import BucketEstimates from './bucket-estimates.excalidraw.svg';
+
+<div className="excalidraw-diagram">
+  <BucketEstimates />
+</div>
+
+Now, to combine the buckets, we basically just take the average of those estimates! Remember that each bucket has only seen $1 / m$ of the data (where $m$ is the number of buckets), so we need to scale up the average:
+
+$$
+n = m \cdot \mathrm{avg}(e_0, e_1, \dots, e_{m-1})
+$$
+
+where $n$ is the estimate of distinct user ids.
+
+If we use a naive (arithmetic) mean for $\mathrm{avg}$*:
+
+$$
+n = m \cdot \left(\frac{1}{m} \sum_{i=0}^{m-1} e_i\right)
+$$
+
+Neatly, we are left with:
+
+$$
+n = \sum_{i=0}^{m-1} e_i
+$$
+
+Which is just a fancy way of saying, add up all the bucket estimates.
+
+\*Real implementations of HLL take the [harmonic mean](https://en.wikipedia.org/wiki/Harmonic_mean) rather than an arithmetic one to reduce the impact of outliers - because estimates grow exponentially ($2^{\mathrm{rank}}$), a single "lucky" bucket would otherwise skew an arithmetic mean massively.
+
+### Performance
+
+Each bucket holds one value, the largest rank (leading zeroes plus 1) that it has seen. Hence our memory usage is a function of the number of buckets we use. A greater number of buckets delivers better accuracy by giving us more "guesses" at the number of distinct items we have seen (think: wisdom of the crowd). The more guesses we have, the more we smooth out the noise of under and over-guessing. The trade off is higher memory use.
+
+We end up with an algorithm that delivers roughly the same accuracy regardless of the volume of input data for a fixed amount of memory.
+
