@@ -17,7 +17,6 @@ function BlogPageInner(props) {
 function BlogPage(props) {
   return (
     <Layout>
-      <p><a href="/rss.xml">RSS</a></p>
       <BlogPageInner {...props} />
     </Layout>
   );
