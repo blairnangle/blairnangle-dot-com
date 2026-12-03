@@ -35,6 +35,10 @@ function chooseHeading(bookList, shelf) {
 }
 
 function chooseDateSentence(content, shelf) {
+  const date = shelf === 'currentlyReading' ? content.started : content.finished;
+  if (!date || !date.trim()) {
+    return null;
+  }
   if (shelf === 'currentlyReading') {
     return `(started on ${content.started})`;
   }
@@ -45,17 +49,18 @@ function chooseDateSentence(content, shelf) {
 function GoodreadsBooks({ bookList, shelf }) {
   const heading = chooseHeading(bookList, shelf);
   const books = bookList.length === 0 ? ''
-    : bookList.map((content) => (
-      <StyledBookItem key={content.title}>
-        <StyledBookLink href={content.url}>
-          {content.title}
-          {content.author !== '' ? ` by ${content.author}` : ''}
-        </StyledBookLink>
-        <DateSpan>
-          {chooseDateSentence(content, shelf)}
-        </DateSpan>
-      </StyledBookItem>
-    ));
+    : bookList.map((content) => {
+      const dateSentence = chooseDateSentence(content, shelf);
+      return (
+        <StyledBookItem key={content.title}>
+          <StyledBookLink href={content.url}>
+            {content.title}
+            {content.author !== '' ? ` by ${content.author}` : ''}
+          </StyledBookLink>
+          {dateSentence && <DateSpan>{dateSentence}</DateSpan>}
+        </StyledBookItem>
+      );
+    });
 
   return (
     <>
