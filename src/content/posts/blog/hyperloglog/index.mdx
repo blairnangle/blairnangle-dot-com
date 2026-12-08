@@ -11,15 +11,15 @@ This is my attempt at writing a conceptual explainer for the HyperLogLog algorit
 
 ## Why
 
-Starting with the problem. Say you need to count the unique values from a very large collection of data.
+Say you need to count the unique values from a very large collection of data.
 
 Let's use user ids as an example. Suppose we get a billion page views per day, and we want to work out the number of unique visitors.
 
-Naively pulling this data into something like a set and then taking the length uses too much memory — storing hundreds of millions of user ids can easily take tens of gigabytes.
+Naively pulling this data into something like a set and then taking the length uses too much memory - storing hundreds of millions of user ids can easily take tens of gigabytes.
 
 ## What
 
-HyperLogLog uses pretty basic maths and some neat tricks to give us ~98% accuracy using a *tiny* amount of memory (a typical sketch takes around 12 KB, regardless of how many billions of visitors you count).
+HyperLogLog uses pretty basic maths and some neat tricks to estimate the number of distinct values with a typical relative error of around 1-2% (given enough buckets), using a *tiny* amount of memory - a typical sketch takes around 12 KB, regardless of how many billions of visitors you count.
 
 ## How
 
@@ -33,11 +33,13 @@ The same input value ends up in the same output every time.
 
 #### Uniform
 
-Every bit in the output behaves as if it were a **fair coin flip**.
+Each possible output is equally likely. Every bit in the output behaves as if it were a **fair coin flip**. This is the crux of the algorithm.
+
+Properly explaining how this works is for another day. We just accept that this kind of hash function exists, is fast and is readily available.
 
 #### Avalanche effect
 
-Follows from uniformity. Changing one character in the input will flip about half of the output bits.
+Changing one character in the input will flip about half of the output bits. Similar inputs do not produce similar outputs.
 
 import Hash from './hash.excalidraw.svg';
 
@@ -57,9 +59,11 @@ We call the number of buckets $m$ and $m$ is a function of the number of "addres
 $$
 m = 2 ^ p
 $$
-For example, $p = 4$ gives us 16 buckets. For each hashed value, we also calculate its **rank**: the position of the first `1` in the remaining bits — equivalently, the number of leading zeroes plus 1 (leaving `0` to represent an empty bucket).
+For example, $p = 4$ gives us 16 buckets (small enough to keep the diagrams readable; practical sketches commonly use thousands). For each hashed value, we also calculate its **rank**: the position of the first `1` in the remaining bits - equivalently, the number of leading zeroes plus 1 (leaving `0` to represent an empty bucket).
 
-I lied in the previous step. We don't actually store the hashed values according to each value's address prefix. Each bucket only keeps track of the largest *rank* it has seen thus far. This is how we can keep the memory footprint tiny.
+### Rank
+
+I lied in the previous step. We don't actually store the hashed values in each bucket. Each bucket only keeps track of the largest *rank* it has seen thus far.
 
 import Rank from './rank.excalidraw.svg';
 
@@ -67,9 +71,22 @@ import Rank from './rank.excalidraw.svg';
   <Rank />
 </div>
 
-What use is the largest rank the bucket has seen? Well, we return to the *uniform* property of our hash function and use that rank value as a way to guess how many distinct values the bucket "holds".
+What is the largest rank for the bucket and why is it useful?
 
-The fact that each bit of the output is equally likely to be a 0 or 1 allows us to use the following logic: if the "rarest" value we've seen has rank $r$ (i.e. $r - 1$ leading zeroes before the first `1`), then we can estimate that this bucket has seen $2 ^ r$ items in total. Think back to the fair coin flip: seeing `00001…` (rank 5) is like flipping 4 tails before a heads — a 1-in-32 ($2^5$) event — so if that's the rarest streak a bucket has seen, it has probably seen around 32 distinct items.
+The fact that each bit of the output is equally likely to be a 0 or 1 allows us to use the following logic: if the "rarest" value we've seen has rank $r$ (i.e., $r - 1$ leading zeroes before the first `1`), then $2 ^ r$ gives us a rough estimate of how many distinct items this bucket has seen. Think back to the fair coin flip: seeing `00001…` (rank 5) is like flipping 4 tails before a heads - a 1-in-32 ($2^5$) event.
+
+Of course, a single bucket can get lucky. Even after seeing just **one** value, two buckets can produce wildly different estimates:
+
+- `user_42` lands in bucket 9 with remaining bits `100100010001` (rank 1), giving a rough estimate of $2^1 = 2$ - close to the actual count of 1.
+- `user_43` lands in bucket 0 with remaining bits `000011100001` (rank 5), giving a rough estimate of $2^5 = 32$ - far too high for a single item.
+
+import RankNoise from './rank-noise.excalidraw.svg';
+
+<div className="excalidraw-diagram excalidraw-diagram--full-width">
+  <RankNoise />
+</div>
+
+As a bucket sees more distinct values, longer runs of leading zeroes become more likely. The maximum rank is therefore a useful clue about the count - just a noisy one. That's why we combine estimates from many buckets.
 
 After `user_43` and `user_42`, bucket 0 holds rank 5 and bucket 9 holds rank 1. Now `user_425` arrives with rank 6 for bucket 0, so its stored rank increases. Meanwhile, `user_202` has rank 1 for bucket 9, so that bucket stays unchanged: the incoming rank must be strictly greater to replace the stored rank.
 
@@ -79,11 +96,15 @@ import RankUpdates from './rank-updates.excalidraw.svg';
   <RankUpdates />
 </div>
 
-Remembering that our hash function is deterministic, and that duplicates have no impact on a bucket's rank, distinctness is implicit.
+The same user id always produces the same hash, chooses the same bucket, and has the same rank. Duplicate user ids cannot cause a bucket's rank to increase.
+
+Storing just the rank (and not storing the original or hashed individual values) is what keeps HLL's memory footprint so low.
 
 ### Sketch
 
-Once we have bucketed all of our hashed user ids, we are left with a "sketch". A sketch is just some reductive representation of our data. Here, specifically, it is an array of buckets, each reduced to its max rank.
+Once we have bucketed all of our hashed user ids, we are left with a "sketch". A sketch is a compact summary of the data. Here, it's an array containing each bucket's maximum rank.
+
+After many more user ids, the sketch might look like this:
 
 import SketchManyValues from './sketch-many-values.excalidraw.svg';
 
@@ -93,7 +114,7 @@ import SketchManyValues from './sketch-many-values.excalidraw.svg';
 
 ### Processing the sketch
 
-First, we turn each bucket's max rank $r$ into that bucket's own estimate $e_i = 2^r$:
+First, we turn each bucket's max rank $r$ into that bucket's own *estimate*, $e_i = 2^r$:
 
 import BucketEstimates from './bucket-estimates.excalidraw.svg';
 
@@ -101,29 +122,25 @@ import BucketEstimates from './bucket-estimates.excalidraw.svg';
   <BucketEstimates />
 </div>
 
-Now, to combine the buckets, we basically just take the average of those estimates! Remember that each bucket has only seen $1 / m$ of the data (where $m$ is the number of buckets), so we need to scale up the average:
+These estimates can vary wildly. Because estimates grow exponentially ($2^r$), a single bucket that happens to see an unusually rare hash early can produce a much larger estimate than its neighbours.
+
+To combine the buckets without letting one lucky bucket dominate, HLL uses the [harmonic mean](https://en.wikipedia.org/wiki/Harmonic_mean) rather than an ordinary arithmetic mean. For example, suppose four buckets give estimates of 16, 16, 16, and 1,024:
+
+import HarmonicVsArithmetic from './harmonic-vs-arithmetic.excalidraw.svg';
+
+<div className="excalidraw-diagram excalidraw-diagram--full-width">
+  <HarmonicVsArithmetic />
+</div>
+
+Finally, because each bucket only saw roughly $1 / m$ of the data (where $m$ is the number of buckets), we multiply the combined bucket estimate by $m$ to scale back up to the whole dataset:
 
 $$
-n = m \cdot \mathrm{avg}(e_0, e_1, \dots, e_{m-1})
+n \approx m \cdot \mathrm{harmonicMean}(e_0, e_1, \dots, e_{m-1}) \cdot \text{correction factor}
 $$
 
 where $n$ is the estimate of distinct user ids.
 
-If we use a naive (arithmetic) mean for $\mathrm{avg}$*:
-
-$$
-n = m \cdot \left(\frac{1}{m} \sum_{i=0}^{m-1} e_i\right)
-$$
-
-Neatly, we are left with:
-
-$$
-n = \sum_{i=0}^{m-1} e_i
-$$
-
-Which is just a fancy way of saying, add up all the bucket estimates.
-
-\*Real implementations of HLL take the [harmonic mean](https://en.wikipedia.org/wiki/Harmonic_mean) rather than an arithmetic one to reduce the impact of outliers - because estimates grow exponentially ($2^{\mathrm{rank}}$), a single "lucky" bucket would otherwise skew an arithmetic mean massively.
+The correction factor calibrates this rough estimate. A deeper explanation of it is beyond this post.
 
 ### Performance
 
