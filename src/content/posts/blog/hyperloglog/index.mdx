@@ -19,9 +19,13 @@ Naively pulling this data into something like a set and then taking the length u
 
 ## What
 
-HyperLogLog uses pretty basic maths and some neat tricks to estimate the number of distinct values with a typical relative error of around 1-2% (given enough buckets), using a *tiny* amount of memory - a typical sketch takes around 12 KB, regardless of how many billions of visitors you count.
+HyperLogLog uses pretty basic maths and some neat tricks to estimate the number of distinct values with a typical relative error of around 1-2% (given enough "buckets" - [see below](#bucketing)), using a *tiny* amount of memory - a typical sketch takes around 12 KB, regardless of how many billions of visitors you count.
 
 ## How
+
+Someone tells you they have been flipping coins, with the aim to get as many tails in a row as possible. If they tell you the most consecutive tails they have seen is four, you can infer *something* about their total number of flips. You know it's definitely not two, and you can guess that it's a fair bit less than one million.
+
+HyperLogLog turns user ids into sequences of coin flips that we can then use to take an educated guess at the total number of (distinct) user ids a system has seen.
 
 ### Hashing
 
@@ -102,7 +106,7 @@ Storing just the rank (and not storing the original or hashed individual values)
 
 ### Sketch
 
-Once we have bucketed all of our hashed user ids, we are left with a "sketch". A sketch is a compact summary of the data. Here, it's an array containing each bucket's maximum rank.
+Once we have bucketed all of our hashed user ids, we are left with a "sketch". A sketch is just a reductive representation of the data. Here, it's an array containing each bucket's maximum rank.
 
 After many more user ids, the sketch might look like this:
 
@@ -147,4 +151,17 @@ The correction factor calibrates this rough estimate. A deeper explanation of it
 Each bucket holds one value, the largest rank (leading zeroes plus 1) that it has seen. Hence our memory usage is a function of the number of buckets we use. A greater number of buckets delivers better accuracy by giving us more "guesses" at the number of distinct items we have seen (think: wisdom of the crowd). The more guesses we have, the more we smooth out the noise of under and over-guessing. The trade off is higher memory use.
 
 We end up with an algorithm that delivers roughly the same accuracy regardless of the volume of input data for a fixed amount of memory.
+
+### Merging sketches
+
+The fact that we reduce the data to a sketch means that we can easily combine two different sketches to get an aggregated estimate of the number of distinct values, provided both sketches use the same hash function and number of buckets. This is super handy for something like combining estimates of unique visitors across days of the week, for example.
+
+## In the wild
+
+HLL is often abstracted behind database functions. Examples:
+
+- `PFADD` / `PFCOUNT` - Redis
+- `APPROX_COUNT_DISTINCT` - ClickHouse
+
+Next, I'm going to look at how it's implemented in ClickHouse.
 
