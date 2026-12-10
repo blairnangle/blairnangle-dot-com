@@ -16,7 +16,15 @@ const themeScript = `
 })();
 `;
 
-export const onRenderBody = ({ setPreBodyComponents }) => {
+export const onRenderBody = ({ setHeadComponents, setPreBodyComponents }) => {
+  setHeadComponents([
+    <script
+      key="umami-analytics"
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="abca5e3a-25a2-4421-99fb-bed28034b467"
+    />,
+  ]);
   setPreBodyComponents([
     // eslint-disable-next-line react/no-danger
     <script
