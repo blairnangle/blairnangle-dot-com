@@ -23,9 +23,13 @@ HyperLogLog uses pretty basic maths and some neat tricks to estimate the number 
 
 ## How
 
-Someone tells you they have been flipping coins, with the aim to get as many tails in a row as possible. If they tell you the most consecutive tails they have seen is four, you can infer *something* about their total number of flips. You know it's definitely not two, and you can guess that it's a fair bit less than one million.
+Someone tells you they've been playing a game. They flip a fair coin until they get heads, recording how many tails they got before doing so. They then repeat the game.
 
-HyperLogLog turns user ids into sequences of coin flips that we can then use to take an educated guess at the total number of (distinct) user ids a system has seen.
+They tell you the most tails they've ever got in a single game is four.
+
+You can infer *something* about how many games they've played. They might have got lucky on their very first game, but if they'd played a million games, you'd be very surprised if they'd never got five tails in a row.
+
+HyperLogLog turns each user id into a sequence of coin flips. The same user id always gives us the same sequence, so each distinct user id is like one game.
 
 ### Hashing
 
