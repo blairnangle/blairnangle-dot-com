@@ -165,7 +165,8 @@ The fact that we reduce the data to a sketch means that we can easily combine tw
 HLL is often abstracted behind database functions. Examples:
 
 - `PFADD` / `PFCOUNT` - Redis
-- `APPROX_COUNT_DISTINCT` - ClickHouse
+- `APPROX_COUNT_DISTINCT` - BigQuery
+- `uniqHLL12` / `uniqCombined` - ClickHouse
 
 Next, I'm going to look at how it's implemented in ClickHouse.
 
