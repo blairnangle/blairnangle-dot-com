@@ -52,7 +52,10 @@ Changing one character in the input will flip about half of the output bits. Sim
 import Hash from './hash.excalidraw.svg';
 
 <div className="excalidraw-diagram excalidraw-diagram--full-width">
-  <Hash />
+  <Hash
+    role="img"
+    aria-label="The hash function turns two similar user IDs, user_42 and user_43, into different 16-bit sequences."
+  />
 </div>
 
 ### Bucketing
@@ -76,7 +79,10 @@ I lied in the previous step. We don't actually store the hashed values in each b
 import Rank from './rank.excalidraw.svg';
 
 <div className="excalidraw-diagram">
-  <Rank />
+  <Rank
+    role="img"
+    aria-label="The first four bits select one of 16 buckets. The first 1 in the remaining bits gives user_42 rank 1 in bucket 9 and user_43 rank 5 in bucket 0."
+  />
 </div>
 
 What is the largest rank for the bucket and why is it useful?
@@ -91,7 +97,10 @@ Of course, a single bucket can get lucky. Even after seeing just **one** value, 
 import RankNoise from './rank-noise.excalidraw.svg';
 
 <div className="excalidraw-diagram excalidraw-diagram--full-width">
-  <RankNoise />
+  <RankNoise
+    role="img"
+    aria-label="Each bucket has seen just one distinct user ID, but rank 1 gives an estimate of 2 in bucket 9 and rank 5 gives an estimate of 32 in bucket 0."
+  />
 </div>
 
 As a bucket sees more distinct values, longer runs of leading zeroes become more likely. The maximum rank is therefore a useful clue about the count - just a noisy one. That's why we combine estimates from many buckets.
@@ -101,7 +110,10 @@ After `user_43` and `user_42`, bucket 0 holds rank 5 and bucket 9 holds rank 1. 
 import RankUpdates from './rank-updates.excalidraw.svg';
 
 <div className="excalidraw-diagram">
-  <RankUpdates />
+  <RankUpdates
+    role="img"
+    aria-label="An incoming rank of 6 replaces 5 in bucket 0. An incoming rank of 1 matches the rank in bucket 9, so it stays at 1."
+  />
 </div>
 
 The same user id always produces the same hash, chooses the same bucket, and has the same rank. Duplicate user ids cannot cause a bucket's rank to increase.
@@ -117,7 +129,10 @@ After many more user ids, the sketch might look like this:
 import SketchManyValues from './sketch-many-values.excalidraw.svg';
 
 <div className="excalidraw-diagram">
-  <SketchManyValues />
+  <SketchManyValues
+    role="img"
+    aria-label="After processing many user IDs, the 16 buckets each hold just their highest rank. These range from 6 to 11."
+  />
 </div>
 
 ### Processing the sketch
@@ -127,7 +142,10 @@ First, we turn each bucket's max rank $r$ into that bucket's own *estimate*, $e_
 import BucketEstimates from './bucket-estimates.excalidraw.svg';
 
 <div className="excalidraw-diagram">
-  <BucketEstimates />
+  <BucketEstimates
+    role="img"
+    aria-label="Raising 2 to the power of each bucket's rank turns ranks of 6 through 11 into estimates ranging from 64 to 2,048."
+  />
 </div>
 
 These estimates can vary wildly. Because estimates grow exponentially ($2^r$), a single bucket that happens to see an unusually rare hash early can produce a much larger estimate than its neighbours.
@@ -137,7 +155,10 @@ To combine the buckets without letting one lucky bucket dominate, HLL uses the [
 import HarmonicVsArithmetic from './harmonic-vs-arithmetic.excalidraw.svg';
 
 <div className="excalidraw-diagram excalidraw-diagram--full-width">
-  <HarmonicVsArithmetic />
+  <HarmonicVsArithmetic
+    role="img"
+    aria-label="With three bucket estimates of 16 and one outlier of 1,024, the arithmetic mean is 268 while the harmonic mean is about 21."
+  />
 </div>
 
 Finally, because each bucket only saw roughly $1 / m$ of the data (where $m$ is the number of buckets), we multiply the combined bucket estimate by $m$ to scale back up to the whole dataset:
@@ -158,7 +179,24 @@ We end up with an algorithm that delivers roughly the same accuracy regardless o
 
 ### Merging sketches
 
-The fact that we reduce the data to a sketch means that we can easily combine two different sketches to get an aggregated estimate of the number of distinct values, provided both sketches use the same hash function and number of buckets. This is super handy for something like combining estimates of unique visitors across days of the week, for example.
+Suppose we have two sketches, one for Monday's unique visitors and one for Tuesday's. How do we work out how many unique visitors we had across both days?
+
+We can't just add the two estimates together, as we'd count anyone who visited on both days twice.
+
+Provided both sketches use the same hash function and number of buckets, we can merge them by taking the larger rank in each pair of corresponding buckets. If the ranks are the same, we keep that rank.
+
+import MergingSketches from './merging-sketches.excalidraw.svg';
+
+<div className="excalidraw-diagram">
+  <MergingSketches
+    role="img"
+    aria-label="Taking the maximum rank in each bucket merges Monday's ranks of 3, 7, 4, 1 and Tuesday's ranks of 5, 2, 4, 6 into 5, 7, 4, 6."
+  />
+</div>
+
+Think about what each bucket stores - the largest rank it has ever seen. The merged sketch is therefore *identical* to the one we'd have produced had we processed both days' visitors together in the first place.
+
+We can then process this sketch as usual, without ever having to revisit the original data.
 
 ## In the wild
 
