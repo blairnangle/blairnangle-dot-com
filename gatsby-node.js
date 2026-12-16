@@ -1,5 +1,23 @@
 const path = require('path');
+const fs = require('node:fs/promises');
+const { createProcessor } = require('@mdx-js/mdx');
+const { default: remarkMath } = require('remark-math');
+const { visit } = require('unist-util-visit');
 const { createFilePath } = require('gatsby-source-filesystem');
+
+const parser = createProcessor({ remarkPlugins: [remarkMath] });
+
+// Keep these styles out of Gatsby's inline global CSS, preserving KaTeX's relative font URLs.
+exports.onPreBootstrap = async () => {
+  const katex = require.resolve('katex/dist/katex.min.css');
+  const fonts = path.join(path.dirname(katex), 'fonts');
+  await fs.mkdir('public/katex', { recursive: true });
+  await Promise.all([
+    fs.copyFile(katex, 'public/katex/katex.min.css'),
+    fs.copyFile(require.resolve('prismjs/themes/prism.css'), 'public/prism.css'),
+    fs.cp(fonts, 'public/katex/fonts', { recursive: true }),
+  ]);
+};
 
 exports.onCreateNode = ({ node, getNode, actions }) => {
   const { createNodeField } = actions;
@@ -10,11 +28,17 @@ exports.onCreateNode = ({ node, getNode, actions }) => {
 
       let slug = '';
       switch (sourceInstanceName) {
-      case 'blogPosts':
+      case 'blogPosts': {
         slug = createFilePath({
           node,
           getNode,
         });
+
+        // Parse MDX rather than treating shell variables in code blocks as maths.
+        const types = new Set();
+        visit(parser.parse(node.body), ({ type }) => { types.add(type); });
+        createNodeField({ node, name: 'hasMath', value: types.has('math') || types.has('inlineMath') });
+        createNodeField({ node, name: 'hasCode', value: types.has('code') || types.has('inlineCode') });
 
         createNodeField({
           node,
@@ -28,6 +52,7 @@ exports.onCreateNode = ({ node, getNode, actions }) => {
           value: 'post',
         });
         break;
+      }
 
       case 'pages':
       default:

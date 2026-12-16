@@ -1,5 +1,6 @@
 import React from 'react';
 import { graphql, useStaticQuery } from 'gatsby';
+import bitter from '@fontsource-variable/bitter/files/bitter-latin-wght-normal.woff2';
 
 function Seo({ title, description, pathname, article = false, noIndex = false }) {
   const { site } = useStaticQuery(graphql`
@@ -24,7 +25,7 @@ function Seo({ title, description, pathname, article = false, noIndex = false })
       <title>{pageTitle}</title>
       <meta name="description" content={summary} />
       <meta name="theme-color" content="#ffffff" />
-      <link href="https://fonts.googleapis.com/css?family=Bitter:400,700" rel="stylesheet" />
+      <link rel="preload" href={bitter} as="font" type="font/woff2" crossOrigin="anonymous" />
       {noIndex ? (
         <meta name="robots" content="noindex" />
       ) : (

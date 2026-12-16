@@ -17,7 +17,7 @@ const GlobalStyle = createGlobalStyle`
   body {
     font-size: 16px;
     font-size: 1.6rem;
-    font-family: 'Bitter', monospace;
+    font-family: 'Bitter Variable', Georgia, serif;
     word-break: break-word;
     background: ${({ theme }) => theme.background};
     color: ${({ theme }) => theme.text};
@@ -40,7 +40,6 @@ const GlobalStyle = createGlobalStyle`
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Bitter', monospace;
     margin: 0.5em 0;
   }
 
@@ -295,7 +294,7 @@ const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* Dark-mode adjustments for Prism (light prism.css is imported globally). */
+  /* Dark-mode adjustments for Prism. */
   html[data-theme='dark'] {
     code[class*="language-"],
     pre[class*="language-"] {

@@ -1,8 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { Link } from 'gatsby';
-import 'prismjs/themes/prism.css';
-import 'katex/dist/katex.min.css';
+import '@fontsource-variable/bitter';
 
 import Nav from './Nav';
 import ThemeToggle from './ThemeToggle';

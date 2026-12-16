@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { graphql } from 'gatsby';
 import Seo from '../components/Seo';
 import styled from 'styled-components';
-import { Disqus } from 'gatsby-plugin-disqus';
 
 import Layout from '../components/Layout';
 
@@ -38,13 +37,6 @@ function PostTemplate({ data, children }) {
           <StyledPostDate dateTime={frontmatter.date}>{frontmatter.date}</StyledPostDate>
         </footer>
       </article>
-      <Disqus
-        config={{
-          url: typeof window !== 'undefined' ? window.location.href : '',
-          identifier: frontmatter.title,
-          title: frontmatter.title,
-        }}
-      />
     </Layout>
   );
 }
@@ -53,12 +45,22 @@ export default PostTemplate;
 
 export function Head({ data, location }) {
   const { title, excerpt } = data.mdx.frontmatter;
-  return <Seo title={title} description={excerpt} pathname={location.pathname} article />;
+  return (
+    <>
+      <Seo title={title} description={excerpt} pathname={location.pathname} article />
+      {data.mdx.fields.hasMath && <link rel="stylesheet" href="/katex/katex.min.css" />}
+      {data.mdx.fields.hasCode && <link rel="stylesheet" href="/prism.css" />}
+    </>
+  );
 }
 
 export const query = graphql`
   query($id: String!) {
     mdx(id: { eq: $id }) {
+      fields {
+        hasMath
+        hasCode
+      }
       frontmatter {
         title
         date
