@@ -1,0 +1,6 @@
+{
+  "currentlyReading": "https://s3.eu-west-2.amazonaws.com/diet.blairnangle.com/goodreads-currently-reading.json",
+  "finished": "https://s3.eu-west-2.amazonaws.com/diet.blairnangle.com/goodreads-read.json",
+  "articles": "https://s3.eu-west-2.amazonaws.com/diet.blairnangle.com/instapaper.json",
+  "films": "https://s3.eu-west-2.amazonaws.com/diet.blairnangle.com/letterboxd.json"
+}

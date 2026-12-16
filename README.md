@@ -24,6 +24,18 @@ To ensure content is server-side rendered locally (as it is in production):
 ./run-production-build-local.sh
 ```
 
+## Information diet
+
+`/diet.json` combines the four public lists used by `/diet/`. Run
+`node scripts/diet.js` to print a snapshot locally. `updated` records each
+source's S3 modification time in UTC, not the time the snapshot was built.
+
+The **Information diet** workflow publishes only `diet.json` at 04:37 UTC
+daily, after changes to the generator or sources on `main`, or on manual
+dispatch. It runs independently of Gatsby. If a source fails validation or
+cannot be fetched, the previous snapshot remains available. CloudFront and
+browsers can cache it for up to an hour.
+
 ## Diagrams
 
 Blog posts can include [Excalidraw](https://excalidraw.com/) diagrams. The

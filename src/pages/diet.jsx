@@ -5,13 +5,13 @@ import InstapaperArticles from '../components/InstapaperArticles';
 import GoodreadsBooks from '../components/GoodreadsBooks';
 import LetterboxdFilms from '../components/LetterboxdFilms';
 
-const bucketHost = 'https://s3.eu-west-2.amazonaws.com/diet.blairnangle.com';
+import sources from '../diet-sources.json';
 
 function GoodreadsCurrentlyReading() {
   const [books, setBooks] = useState([]);
 
   useEffect(() => {
-    fetch(`${bucketHost}/goodreads-currently-reading.json`).then(
+    fetch(sources.currentlyReading).then(
       (response) => response.json(),
     ).then((booksData) => {
       setBooks(booksData);
@@ -29,7 +29,7 @@ function GoodreadsRead() {
   const [books, setBooks] = useState([]);
 
   useEffect(() => {
-    fetch(`${bucketHost}/goodreads-read.json`).then(
+    fetch(sources.finished).then(
       (response) => response.json(),
     ).then((booksData) => {
       setBooks(booksData);
@@ -47,7 +47,7 @@ function Instapaper() {
   const [articles, setArticles] = useState([]);
 
   useEffect(() => {
-    fetch(`${bucketHost}/instapaper.json`).then(
+    fetch(sources.articles).then(
       (response) => response.json(),
     ).then((articlesData) => {
       setArticles(articlesData);
@@ -65,7 +65,7 @@ function Letterboxd() {
   const [films, setFilms] = useState([]);
 
   useEffect(() => {
-    fetch(`${bucketHost}/letterboxd.json`).then(
+    fetch(sources.films).then(
       (response) => response.json(),
     ).then((filmsData) => {
       setFilms(filmsData);
@@ -112,10 +112,13 @@ export default InformationDiet;
 
 export function Head({ location }) {
   return (
-    <Seo
-      title="Information diet | Blair Nangle"
-      description="Books, articles and films from my information diet."
-      pathname={location.pathname}
-    />
+    <>
+      <Seo
+        title="Information diet | Blair Nangle"
+        description="Books, articles and films from my information diet."
+        pathname={location.pathname}
+      />
+      <link rel="alternate" type="application/json" href="/diet.json" title="Information diet" />
+    </>
   );
 }

@@ -97,7 +97,13 @@ async function checkFeeds() {
   const index = read('llms.txt');
   const links = [...index.matchAll(/^- \[.*?\]\(([^)]+)\)/gm)].map((match) => match[1]);
   checkIndex('llms.txt', links.filter((url) => url.endsWith('.md')), [...posts.keys()].map((url) => `${url}index.md`));
-  for (const href of links) checkLink(href, `${siteUrl}/llms.txt`);
+  // The daily diet workflow publishes this endpoint independently of Gatsby.
+  const diet = documents.get(`${siteUrl}/diet/`);
+  assert.equal(diet('link[rel=alternate][type="application/json"]').attr('href'), '/diet.json');
+  assert(links.includes(`${siteUrl}/diet.json`), 'llms.txt: missing diet.json');
+  for (const href of links) {
+    if (href !== `${siteUrl}/diet.json`) checkLink(href, `${siteUrl}/llms.txt`);
+  }
 
   const articles = [];
   for (const item of feed.items) {

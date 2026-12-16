@@ -82,7 +82,7 @@ exports.writeMarkdown = async ({ siteUrl, author, description }, posts, parser) 
   }
   index.push('', '## Optional', '', `- [All posts](${siteUrl}/llms-full.txt)`,
     `- [About](${siteUrl}/about/)`, `- [RSS](${siteUrl}/rss.xml)`, `- [JSON Feed](${siteUrl}/feed.json)`,
-    `- [Sitemap](${siteUrl}/sitemap-index.xml)`);
+    `- [Information diet (JSON)](${siteUrl}/diet.json)`, `- [Sitemap](${siteUrl}/sitemap-index.xml)`);
   await fs.writeFile('public/llms.txt', `${index.join('\n')}\n`);
   await fs.writeFile('public/llms-full.txt', articles.map(({ article }) => article).join('\n---\n\n'));
   return articles;
