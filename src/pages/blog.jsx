@@ -17,7 +17,7 @@ function BlogPageInner(props) {
 
 function BlogPage(props) {
   return (
-    <Layout>
+    <Layout hiddenHeading="Blog">
       <BlogPageInner {...props} />
     </Layout>
   );

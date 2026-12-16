@@ -44,6 +44,18 @@ const GlobalStyle = createGlobalStyle`
     margin: 0.5em 0;
   }
 
+  article h1 {
+    font-size: 2em;
+  }
+
+  main > h1 {
+    font-size: 1.5em;
+  }
+
+  main > h2 {
+    font-size: 1.17em;
+  }
+
   *, *:before, *:after {
     box-sizing: inherit;
   }
@@ -91,6 +103,17 @@ const GlobalStyle = createGlobalStyle`
     &.anchor {
       border: none;
     }
+  }
+
+  main p a, main li a, article td a {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    border-bottom: none;
+  }
+
+  a:focus-visible, button:focus-visible, pre:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 
   p {
@@ -242,6 +265,36 @@ const GlobalStyle = createGlobalStyle`
     padding: 0;
   }
 
+  /* Keep Prism tokens readable against the light code background. */
+  html[data-theme='light'] {
+    .token.comment, .token.prolog, .token.doctype, .token.cdata,
+    .token.punctuation {
+      color: #526171;
+    }
+
+    .token.selector, .token.attr-name, .token.string, .token.char,
+    .token.builtin, .token.inserted {
+      color: #477000;
+    }
+
+    .token.operator, .token.entity, .token.url,
+    .language-css .token.string, .style .token.string {
+      color: #805627;
+    }
+
+    .token.atrule, .token.attr-value, .token.keyword {
+      color: #00608a;
+    }
+
+    .token.function, .token.class-name {
+      color: #b52a50;
+    }
+
+    .token.regex, .token.important, .token.variable {
+      color: #905200;
+    }
+  }
+
   /* Dark-mode adjustments for Prism (light prism.css is imported globally). */
   html[data-theme='dark'] {
     code[class*="language-"],
@@ -255,7 +308,7 @@ const GlobalStyle = createGlobalStyle`
     .token.prolog,
     .token.doctype,
     .token.cdata {
-      color: #8a8a8a;
+      color: #999999;
     }
 
     .token.punctuation {

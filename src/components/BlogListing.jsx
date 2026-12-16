@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { Link } from 'gatsby';
 
-const DateSpan = styled.span`
+const PostDate = styled.time`
   display: none;
   color: ${({ theme }) => theme.muted};
   margin-left: 0.5em;
@@ -28,11 +28,11 @@ function BlogListing({ posts }) {
       <StyledBlogLink to={post.node.fields.slug}>
         {post.node.frontmatter.title}
       </StyledBlogLink>
-      <DateSpan>
+      <PostDate dateTime={post.node.frontmatter.date}>
         (
         {post.node.frontmatter.date}
         )
-      </DateSpan>
+      </PostDate>
     </StyledBlogItem>
   ));
 

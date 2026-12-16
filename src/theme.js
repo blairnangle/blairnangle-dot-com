@@ -8,7 +8,7 @@ export const light = {
   text: '#1a1a1a',
   link: '#0000ff',
   linkHover: '#0000ff',
-  muted: '#999999',
+  muted: '#737373',
   titleText: '#000000',
   codeHighlightBg: '#feb',
   codeHighlightBorder: '#f99',

@@ -5,7 +5,7 @@ import Seo from '../components/Seo';
 
 function Index() {
   return (
-    <Layout>
+    <Layout home>
       <div className="home-image">
         <p>You have arrived.</p>
       </div>

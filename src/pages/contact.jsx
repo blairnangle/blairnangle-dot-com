@@ -4,7 +4,7 @@ import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 
 const contact = () => (
-  <Layout>
+  <Layout hiddenHeading="Contact">
     <div>
       <p>
         Send me an

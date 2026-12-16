@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { graphql } from 'gatsby';
 import Seo from '../components/Seo';
 import styled from 'styled-components';
@@ -17,12 +17,27 @@ const StyledPostDate = styled.time`
 
 function PostTemplate({ data, children }) {
   const { frontmatter } = data.mdx;
+  const article = useRef(null);
+
+  useEffect(() => {
+    const observer = new window.ResizeObserver((entries) => {
+      entries.forEach(({ target }) => {
+        target.tabIndex = target.scrollWidth > target.clientWidth ? 0 : -1;
+      });
+    });
+    article.current.querySelectorAll('pre').forEach((block) => observer.observe(block));
+    return () => observer.disconnect();
+  }, [children]);
 
   return (
     <Layout>
-      <h1>{frontmatter.title}</h1>
-      {children}
-      <StyledPostDate>{frontmatter.date}</StyledPostDate>
+      <article ref={article}>
+        <h1>{frontmatter.title}</h1>
+        {children}
+        <footer>
+          <StyledPostDate dateTime={frontmatter.date}>{frontmatter.date}</StyledPostDate>
+        </footer>
+      </article>
       <Disqus
         config={{
           url: typeof window !== 'undefined' ? window.location.href : '',

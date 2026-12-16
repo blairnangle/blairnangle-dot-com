@@ -4,7 +4,7 @@ import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 
 const about = () => (
-  <Layout>
+  <Layout hiddenHeading="About">
     <div>
       <p>
         I write software at

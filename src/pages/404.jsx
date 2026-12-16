@@ -4,7 +4,7 @@ import Seo from '../components/Seo';
 
 function FourOhFourPage() {
   return (
-    <Layout>
+    <Layout hiddenHeading="Page not found">
       <p>To varying extents, we're all lost (404).</p>
     </Layout>
   );

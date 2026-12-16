@@ -46,7 +46,7 @@ function LetterboxdFilms({ filmList }) {
 
   return (
     <>
-      <h3>{heading}</h3>
+      <h2>{heading}</h2>
       <StyledFilmList>{films}</StyledFilmList>
     </>
   );

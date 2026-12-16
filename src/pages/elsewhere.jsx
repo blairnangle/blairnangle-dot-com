@@ -4,7 +4,7 @@ import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 
 const elsewhere = () => (
-  <Layout>
+  <Layout hiddenHeading="Elsewhere">
     <div>
       <p>
         •

@@ -82,7 +82,7 @@ function Letterboxd() {
 function InformationDiet() {
   return (
     <Layout>
-      <h2>My information diet</h2>
+      <h1>My information diet</h1>
       <div>
         <p>
           Do you ever wonder where my half-baked ideas come from?
