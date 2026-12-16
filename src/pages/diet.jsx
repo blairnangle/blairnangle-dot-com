@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 import InstapaperArticles from '../components/InstapaperArticles';
 import GoodreadsBooks from '../components/GoodreadsBooks';
 import LetterboxdFilms from '../components/LetterboxdFilms';
@@ -108,3 +109,13 @@ function InformationDiet() {
 }
 
 export default InformationDiet;
+
+export function Head({ location }) {
+  return (
+    <Seo
+      title="Information diet | Blair Nangle"
+      description="Books, articles and films from my information diet."
+      pathname={location.pathname}
+    />
+  );
+}

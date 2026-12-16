@@ -1,6 +1,7 @@
 import React from 'react';
 import XA from '../components/ExternalAnchor';
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 
 const elsewhere = () => (
   <Layout>
@@ -60,3 +61,7 @@ const elsewhere = () => (
 );
 
 export default elsewhere;
+
+export function Head({ location }) {
+  return <Seo title="Elsewhere | Blair Nangle" description="Find me elsewhere online." pathname={location.pathname} />;
+}

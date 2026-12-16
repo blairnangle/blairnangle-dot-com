@@ -62,7 +62,7 @@ exports.createPages = ({ graphql, actions }) => {
   return new Promise((resolve, reject) => {
     graphql(`
       {
-        allMdx {
+        allMdx(filter: {frontmatter: {publish: {eq: true}}}) {
           edges {
             node {
               id

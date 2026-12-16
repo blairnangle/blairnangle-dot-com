@@ -1,6 +1,7 @@
 import React from 'react';
 import XA from '../components/ExternalAnchor';
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 
 const about = () => (
   <Layout>
@@ -16,3 +17,7 @@ const about = () => (
 );
 
 export default about;
+
+export function Head({ location }) {
+  return <Seo title="About Blair Nangle" description="I write software at Kevel." pathname={location.pathname} />;
+}

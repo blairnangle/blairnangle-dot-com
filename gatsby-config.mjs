@@ -6,13 +6,14 @@ import rehypeKatex from 'rehype-katex';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const config = {
-  trailingSlash: 'never',
+  trailingSlash: 'always',
   siteMetadata: {
     title: 'Blair Nangle\'s Blog',
     description: 'Blog posts by Blair Nangle',
     siteUrl: 'https://blairnangle.com',
   },
   plugins: [
+    'gatsby-plugin-sitemap',
     {
       resolve: 'gatsby-plugin-feed',
       options: {
@@ -40,14 +41,15 @@ const config = {
               }
             }`,
             serialize: ({ query: { site, allMdx } }) => allMdx.nodes.map(({ frontmatter, fields }) => {
-              const url = `${site.siteMetadata.siteUrl}${fields.slug.replace(/\/$/, '')}`;
+              const url = `${site.siteMetadata.siteUrl}${fields.slug}`;
 
               return {
                 title: frontmatter.title,
                 description: frontmatter.excerpt,
                 date: frontmatter.date,
                 url,
-                guid: url,
+                // Keep existing feed IDs stable when adding trailing slashes.
+                guid: url.replace(/\/$/, ''),
               };
             }),
           },

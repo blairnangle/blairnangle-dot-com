@@ -1,12 +1,10 @@
 import React from 'react';
 import styled from 'styled-components';
 import { Link } from 'gatsby';
-import Helmet from 'react-helmet';
 import 'prismjs/themes/prism.css';
 import 'katex/dist/katex.min.css';
 
 import Nav from './Nav';
-import Favicon from './Favicon';
 import ThemeToggle from './ThemeToggle';
 
 import GlobalStyle from './GlobalStyle';
@@ -59,18 +57,6 @@ function Layout({ children }) {
   return (
     <Main>
       <GlobalStyle />
-      <Favicon />
-      <Helmet>
-        <link
-          href="https://fonts.googleapis.com/css?family=Bitter:400,700"
-          rel="stylesheet"
-        />
-        <title>Blair Nangle</title>
-        <meta property="og:title" content="Blair Nangle" />
-        <meta property="og:description" content="Blair Nangle's personal website" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://blairnangle.com" />
-      </Helmet>
       <StyledHeader>
         <TitleRow>
           <StyledTitle>

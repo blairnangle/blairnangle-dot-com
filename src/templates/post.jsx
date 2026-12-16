@@ -1,6 +1,6 @@
 import React from 'react';
 import { graphql } from 'gatsby';
-import Helmet from 'react-helmet';
+import Seo from '../components/Seo';
 import styled from 'styled-components';
 import { Disqus } from 'gatsby-plugin-disqus';
 
@@ -20,27 +20,6 @@ function PostTemplate({ data, children }) {
 
   return (
     <Layout>
-      {frontmatter.title && (
-        <Helmet>
-          <title>
-            Blair Nangle |
-            {' '}
-            {frontmatter.title}
-          </title>
-        </Helmet>
-      )}
-      {frontmatter.title && (
-        <Helmet>
-          <meta property="og:title" content={frontmatter.title} />
-          <meta name="twitter:title" content={frontmatter.title} />
-        </Helmet>
-      )}
-      {frontmatter.excerpt && (
-        <Helmet>
-          <meta property="og:description" content={frontmatter.excerpt} />
-          <meta name="twitter:description" content={frontmatter.excerpt} />
-        </Helmet>
-      )}
       <h1>{frontmatter.title}</h1>
       {children}
       <StyledPostDate>{frontmatter.date}</StyledPostDate>
@@ -56,6 +35,11 @@ function PostTemplate({ data, children }) {
 }
 
 export default PostTemplate;
+
+export function Head({ data, location }) {
+  const { title, excerpt } = data.mdx.frontmatter;
+  return <Seo title={title} description={excerpt} pathname={location.pathname} article />;
+}
 
 export const query = graphql`
   query($id: String!) {

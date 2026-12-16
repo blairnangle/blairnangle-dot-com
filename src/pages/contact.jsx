@@ -1,6 +1,7 @@
 import React from 'react';
 import XA from '../components/ExternalAnchor';
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 
 const contact = () => (
   <Layout>
@@ -20,3 +21,13 @@ const contact = () => (
 );
 
 export default contact;
+
+export function Head({ location }) {
+  return (
+    <Seo
+      title="Contact Blair Nangle"
+      description="Send me an email or schedule a call with me."
+      pathname={location.pathname}
+    />
+  );
+}

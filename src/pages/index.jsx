@@ -1,18 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 
 function Index() {
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  if (!hasMounted) {
-    return null;
-  }
-
   return (
     <Layout>
       <div className="home-image">
@@ -23,3 +14,7 @@ function Index() {
 }
 
 export default Index;
+
+export function Head({ location }) {
+  return <Seo title="Blair Nangle" description="Blair Nangle's personal website" pathname={location.pathname} />;
+}

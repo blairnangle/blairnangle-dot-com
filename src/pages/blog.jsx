@@ -2,6 +2,7 @@ import React from 'react';
 import { graphql } from 'gatsby';
 
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 import BlogListing from '../components/BlogListing';
 
 function BlogPageInner(props) {
@@ -23,6 +24,10 @@ function BlogPage(props) {
 }
 
 export default BlogPage;
+
+export function Head({ location }) {
+  return <Seo pathname={location.pathname} />;
+}
 
 export const query = graphql`{
   allMdx(

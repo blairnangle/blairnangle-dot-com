@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blairnangle.com/sitemap-index.xml

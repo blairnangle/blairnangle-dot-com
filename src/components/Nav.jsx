@@ -87,27 +87,27 @@ function Nav() {
     <StyledNav>
       <StyledList>
         <ListElement>
-          <NavItem to="/about" activeClassName={activeClassName}>
+          <NavItem to="/about/" activeClassName={activeClassName}>
             about
           </NavItem>
         </ListElement>
         <ListElement>
-          <NavItem to="/blog" activeClassName={activeClassName}>
+          <NavItem to="/blog/" activeClassName={activeClassName}>
             blog
           </NavItem>
         </ListElement>
         <ListElement>
-          <NavItem to="/diet" activeClassName={activeClassName}>
+          <NavItem to="/diet/" activeClassName={activeClassName}>
             diet
           </NavItem>
         </ListElement>
         <ListElement>
-          <NavItem to="/contact" activeClassName={activeClassName}>
+          <NavItem to="/contact/" activeClassName={activeClassName}>
             contact
           </NavItem>
         </ListElement>
         <ListElement>
-          <NavItem to="/elsewhere" activeClassName={activeClassName}>
+          <NavItem to="/elsewhere/" activeClassName={activeClassName}>
             elsewhere
           </NavItem>
         </ListElement>

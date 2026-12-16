@@ -1,5 +1,6 @@
 import React from 'react';
 import Layout from '../components/Layout';
+import Seo from '../components/Seo';
 
 function FourOhFourPage() {
   return (
@@ -10,3 +11,14 @@ function FourOhFourPage() {
 }
 
 export default FourOhFourPage;
+
+export function Head({ location }) {
+  return (
+    <Seo
+      title="Page not found | Blair Nangle"
+      description="Page not found."
+      pathname={location.pathname}
+      noIndex
+    />
+  );
+}
