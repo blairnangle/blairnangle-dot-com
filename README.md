@@ -56,7 +56,11 @@ Commit both the `.excalidraw` source and the generated `.excalidraw.svg`. The
 render step uses a headless browser locally (via the `puppeteer` dev
 dependency), so the production build only ever consumes the committed SVG.
 
-## Markdown exports
+## Feeds and Markdown exports
+
+`/rss.xml` and `/feed.json` (JSON Feed 1.1) include full articles with absolute
+links, images, code and MathML. JSON Feed also includes the Markdown body as
+`content_text`. Both feeds use the same published posts as the Markdown exports.
 
 `./build.sh` generates `/llms.txt` (an index), `/llms-full.txt` (all published
 posts) and `/blog/<slug>/index.md` for each published post. Each article's

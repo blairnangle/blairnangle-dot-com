@@ -23,48 +23,6 @@ const config = {
   plugins: [
     'gatsby-plugin-sitemap',
     {
-      resolve: 'gatsby-plugin-feed',
-      options: {
-        feeds: [
-          {
-            title: 'Blair Nangle\'s Blog',
-            output: '/rss.xml',
-            feed_url: 'https://blairnangle.com/rss.xml',
-            language: 'en',
-            query: `{
-              allMdx(
-                filter: {fields: {type: {eq: "post"}}, frontmatter: {publish: {eq: true}}}
-                sort: {frontmatter: {date: DESC}}
-              ) {
-                nodes {
-                  frontmatter {
-                    title
-                    date
-                    excerpt
-                  }
-                  fields {
-                    slug
-                  }
-                }
-              }
-            }`,
-            serialize: ({ query: { site, allMdx } }) => allMdx.nodes.map(({ frontmatter, fields }) => {
-              const url = `${site.siteMetadata.siteUrl}${fields.slug}`;
-
-              return {
-                title: frontmatter.title,
-                description: frontmatter.excerpt,
-                date: frontmatter.date,
-                url,
-                // Keep existing feed IDs stable when adding trailing slashes.
-                guid: url.replace(/\/$/, ''),
-              };
-            }),
-          },
-        ],
-      },
-    },
-    {
       resolve: 'gatsby-plugin-styled-components',
     },
     'gatsby-transformer-sharp',

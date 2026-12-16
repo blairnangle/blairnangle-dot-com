@@ -5,13 +5,14 @@ const { default: remarkMath } = require('remark-math');
 const { visit } = require('unist-util-visit');
 const { createFilePath } = require('gatsby-source-filesystem');
 const { writeMarkdown } = require('./scripts/markdown');
+const { writeFeeds } = require('./scripts/feeds');
 
 const parser = createProcessor({ remarkPlugins: [remarkMath] });
 
 exports.onPostBuild = async ({ graphql }) => {
   const { data, errors } = await graphql(`
     {
-      site { siteMetadata { siteUrl description author { name } } }
+      site { siteMetadata { siteUrl title description author { name } } }
       allMdx(
         filter: { fields: { type: { eq: "post" } }, frontmatter: { publish: { eq: true } } }
         sort: { frontmatter: { date: DESC } }
@@ -26,7 +27,9 @@ exports.onPostBuild = async ({ graphql }) => {
     }
   `);
   if (errors) throw errors[0];
-  await writeMarkdown(data.site.siteMetadata, data.allMdx.nodes, parser);
+  const { siteMetadata } = data.site;
+  const articles = await writeMarkdown(siteMetadata, data.allMdx.nodes, parser);
+  await writeFeeds(siteMetadata, articles);
 };
 
 // Keep these styles out of Gatsby's inline global CSS, preserving KaTeX's relative font URLs.

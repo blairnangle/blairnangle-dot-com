@@ -68,6 +68,13 @@ function Seo({ title, description, pathname, datePublished, noIndex = false }) {
       <meta name="description" content={summary} />
       <meta name="theme-color" content="#ffffff" />
       <link rel="preload" href={bitter} as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="alternate" type="application/rss+xml" title={metadata.title} href={`${metadata.siteUrl}/rss.xml`} />
+      <link
+        rel="alternate"
+        type="application/feed+json"
+        title={metadata.title}
+        href={`${metadata.siteUrl}/feed.json`}
+      />
       {datePublished && <link rel="alternate" type="text/markdown" href={`${url}index.md`} />}
       {noIndex ? (
         <meta name="robots" content="noindex" />

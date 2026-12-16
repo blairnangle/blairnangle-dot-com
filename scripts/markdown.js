@@ -77,11 +77,13 @@ exports.writeMarkdown = async ({ siteUrl, author, description }, posts, parser) 
     const body = await articleBody(post, parser, url, directory);
     const article = `# ${title}\n\n- Author: ${author.name}\n- Published: ${date}\n- Source: <${url}>\n\n${body}\n`;
     await fs.writeFile(path.join(directory, 'index.md'), article);
-    articles.push(article);
+    articles.push({ title, date, excerpt, url, body, article });
     index.push(`- [${escapeLabel(title)}](${url}index.md)${excerpt ? `: ${excerpt}` : ''}`);
   }
   index.push('', '## Optional', '', `- [All posts](${siteUrl}/llms-full.txt)`,
-    `- [About](${siteUrl}/about/)`, `- [RSS](${siteUrl}/rss.xml)`, `- [Sitemap](${siteUrl}/sitemap-index.xml)`);
+    `- [About](${siteUrl}/about/)`, `- [RSS](${siteUrl}/rss.xml)`, `- [JSON Feed](${siteUrl}/feed.json)`,
+    `- [Sitemap](${siteUrl}/sitemap-index.xml)`);
   await fs.writeFile('public/llms.txt', `${index.join('\n')}\n`);
-  await fs.writeFile('public/llms-full.txt', articles.join('\n---\n\n'));
+  await fs.writeFile('public/llms-full.txt', articles.map(({ article }) => article).join('\n---\n\n'));
+  return articles;
 };
