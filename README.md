@@ -56,6 +56,12 @@ Commit both the `.excalidraw` source and the generated `.excalidraw.svg`. The
 render step uses a headless browser locally (via the `puppeteer` dev
 dependency), so the production build only ever consumes the committed SVG.
 
+## Checking the production build
+
+Run `npm run check:build` after `./build.sh`. This checks the files in `public/`
+against published MDX, including the sitemap, feeds, Markdown exports, page
+metadata and internal links. It runs offline and blocks deployment on failure.
+
 ## Feeds and Markdown exports
 
 `/rss.xml` and `/feed.json` (JSON Feed 1.1) include full articles with absolute

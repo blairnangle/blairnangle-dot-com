@@ -5,6 +5,7 @@
   "scripts": {
     "develop": "gatsby develop",
     "build": "gatsby build --verbose",
+    "check:build": "node scripts/check-build.mjs",
     "serve": "gatsby serve --verbose",
     "diagrams": "node scripts/render-excalidraw.mjs",
     "postinstall": "node scripts/patch-dependencies.mjs"
@@ -46,9 +47,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "cheerio": "1.0.0-rc.12",
     "eslint": "^9.37.0",
+    "gray-matter": "^4.0.3",
     "prettier": "^3.10.1",
-    "puppeteer": "^25.13.0"
+    "puppeteer": "^25.13.0",
+    "xml2js": "^0.6.2"
   },
   "overrides": {
     "@graphql-tools/utils": "^12.0.1",
