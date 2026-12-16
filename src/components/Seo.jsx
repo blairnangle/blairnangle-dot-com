@@ -68,6 +68,7 @@ function Seo({ title, description, pathname, datePublished, noIndex = false }) {
       <meta name="description" content={summary} />
       <meta name="theme-color" content="#ffffff" />
       <link rel="preload" href={bitter} as="font" type="font/woff2" crossOrigin="anonymous" />
+      {datePublished && <link rel="alternate" type="text/markdown" href={`${url}index.md`} />}
       {noIndex ? (
         <meta name="robots" content="noindex" />
       ) : (

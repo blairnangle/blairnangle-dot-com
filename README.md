@@ -56,6 +56,17 @@ Commit both the `.excalidraw` source and the generated `.excalidraw.svg`. The
 render step uses a headless browser locally (via the `puppeteer` dev
 dependency), so the production build only ever consumes the committed SVG.
 
+## Markdown exports
+
+`./build.sh` generates `/llms.txt` (an index), `/llms-full.txt` (all published
+posts) and `/blog/<slug>/index.md` for each published post. Each article's
+HTML advertises its Markdown URL with `rel="alternate"`. The exports are
+generated after the production build, not by the development server.
+
+Keep images alongside `index.mdx`. For an imported SVG, put the description
+in `aria-label` on the component so the Markdown export can reuse it as alt
+text. Without a label, the export uses the filename.
+
 ## License
 
 Distributed under an [MIT License](./LICENSE).

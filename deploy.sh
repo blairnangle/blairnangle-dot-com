@@ -20,7 +20,7 @@ upload() {
 
 assets=(--exclude '*')
 pages=(--exclude '*')
-other=()
+other=(--exclude 'blog/*/index.md')
 for pattern in "${immutable[@]}"; do
   assets+=(--include "$pattern")
   other+=(--exclude "$pattern")
@@ -33,6 +33,7 @@ done
 # Publish dependencies before the pages that reference them.
 upload 'public,max-age=31536000,immutable' "${assets[@]}"
 upload 'public,max-age=3600' "${other[@]}"
+upload 'public,max-age=3600' --exclude '*' --include 'blog/*/index.md' --content-type 'text/markdown; charset=utf-8'
 upload 'public,max-age=0,must-revalidate' "${pages[@]}"
 
 aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" --paths '/*'
