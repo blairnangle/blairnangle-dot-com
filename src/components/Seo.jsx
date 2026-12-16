@@ -2,12 +2,53 @@ import React from 'react';
 import { graphql, useStaticQuery } from 'gatsby';
 import bitter from '@fontsource-variable/bitter/files/bitter-latin-wght-normal.woff2';
 
-function Seo({ title, description, pathname, article = false, noIndex = false }) {
+function structuredData({ siteUrl, author }, { pathname, title, description, datePublished }) {
+  const person = {
+    '@type': 'Person',
+    '@id': `${siteUrl}/about/#person`,
+    url: `${siteUrl}/about/`,
+    name: author.name,
+    sameAs: author.sameAs,
+  };
+  const websiteId = `${siteUrl}/#website`;
+  const url = `${siteUrl}${pathname}`;
+
+  if (pathname === '/') {
+    return {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url,
+      name: title,
+      description,
+      author: person,
+    };
+  }
+  if (pathname === '/about/') return person;
+  if (datePublished) {
+    return {
+      '@type': 'BlogPosting',
+      '@id': `${url}#post`,
+      mainEntityOfPage: url,
+      isPartOf: { '@id': websiteId },
+      headline: title,
+      description,
+      datePublished,
+      author: person,
+    };
+  }
+  return null;
+}
+
+function Seo({ title, description, pathname, datePublished, noIndex = false }) {
   const { site } = useStaticQuery(graphql`
     query SeoMetadata {
       site {
         siteMetadata {
           siteUrl
+          author {
+            name
+            sameAs
+          }
           title
           description
         }
@@ -18,6 +59,7 @@ function Seo({ title, description, pathname, article = false, noIndex = false })
   const pageTitle = title || metadata.title;
   const summary = description || metadata.description;
   const url = `${metadata.siteUrl}${pathname}`;
+  const schema = structuredData(metadata, { pathname, title: pageTitle, description: summary, datePublished });
 
   return (
     <>
@@ -34,12 +76,17 @@ function Seo({ title, description, pathname, article = false, noIndex = false })
           <meta property="og:url" content={url} />
         </>
       )}
-      <meta property="og:type" content={article ? 'article' : 'website'} />
+      <meta property="og:type" content={datePublished ? 'article' : 'website'} />
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={summary} />
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={pageTitle} />
       <meta name="twitter:description" content={summary} />
+      {schema && (
+        <script type="application/ld+json">
+          {JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')}
+        </script>
+      )}
     </>
   );
 }

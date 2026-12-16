@@ -44,10 +44,10 @@ function PostTemplate({ data, children }) {
 export default PostTemplate;
 
 export function Head({ data, location }) {
-  const { title, excerpt } = data.mdx.frontmatter;
+  const { title, excerpt, date } = data.mdx.frontmatter;
   return (
     <>
-      <Seo title={title} description={excerpt} pathname={location.pathname} article />
+      <Seo title={title} description={excerpt} pathname={location.pathname} datePublished={date} />
       {data.mdx.fields.hasMath && <link rel="stylesheet" href="/katex/katex.min.css" />}
       {data.mdx.fields.hasCode && <link rel="stylesheet" href="/prism.css" />}
     </>

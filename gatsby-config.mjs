@@ -11,6 +11,14 @@ const config = {
     title: 'Blair Nangle\'s Blog',
     description: 'Blog posts by Blair Nangle',
     siteUrl: 'https://blairnangle.com',
+    author: {
+      name: 'Blair Nangle',
+      sameAs: [
+        'https://github.com/blairnangle',
+        'https://linkedin.com/in/blairnangle/',
+        'https://stackoverflow.com/users/4304123/blair-nangle',
+      ],
+    },
   },
   plugins: [
     'gatsby-plugin-sitemap',
