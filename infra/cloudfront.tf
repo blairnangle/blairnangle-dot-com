@@ -44,8 +44,8 @@ resource "aws_cloudfront_distribution" "cdn" {
     }
 
     viewer_protocol_policy     = "redirect-to-https"
-    min_ttl                    = 31536000
-    default_ttl                = 31536000
+    min_ttl                    = 0
+    default_ttl                = 3600
     max_ttl                    = 31536000
     compress                   = true
     response_headers_policy_id = aws_cloudfront_response_headers_policy.headers.id
@@ -64,21 +64,9 @@ resource "aws_cloudfront_distribution" "cdn" {
   }
 
   custom_error_response {
-    error_code         = 400
-    response_code      = 400
-    response_page_path = "/index.html"
-  }
-
-  custom_error_response {
-    error_code         = 403
-    response_code      = 403
-    response_page_path = "/index.html"
-  }
-
-  custom_error_response {
     error_code         = 404
     response_code      = 404
-    response_page_path = "/index.html"
+    response_page_path = "/404.html"
   }
 
   depends_on = [
