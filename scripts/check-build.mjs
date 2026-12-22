@@ -108,6 +108,23 @@ function checkPage(url, $) {
       assert.equal(modified, undefined, `${url}: unexpected modification date`);
     }
     assert.equal($('link[type="text/markdown"][rel=alternate]').attr('href'), `${url}index.md`, `${url}: Markdown`);
+  } else if (url === `${siteUrl}/diet/`) {
+    const collection = schemas.find((item) => item['@type'] === 'CollectionPage');
+    assert.equal(collection?.url, url, 'Diet collection URL');
+    const { diet } = JSON.parse(read('page-data/diet/page-data.json')).result.pageContext;
+    const groups = [diet.books.currently_reading, diet.books.finished, diet.articles, diet.films];
+    assert.equal(collection.dateModified, diet.dateModified);
+    assert.equal(collection.mainEntity.length, groups.length);
+    groups.forEach((records, i) => {
+      const list = collection.mainEntity[i];
+      assert.equal(list['@type'], 'ItemList');
+      assert.equal(list.numberOfItems, records.length);
+      const links = $('main ul').eq(i).find('li a').toArray().map((el) => el.attribs.href);
+      assert.deepEqual(links, records.map((record) => record.url), `Diet list ${i}: HTML links`);
+      assert.deepEqual(list.itemListElement.map(({ item }) => item.url), links, `Diet list ${i}: JSON-LD`);
+      const dates = records.map((record) => record[['started', 'finished', 'date_read', 'date'][i]]).filter(Boolean);
+      assert.deepEqual($('main ul').eq(i).find('time').toArray().map((el) => el.attribs.datetime), dates);
+    });
   } else if (url === `${siteUrl}/blog/`) {
     const collection = schemas.find((item) => item['@type'] === 'CollectionPage');
     assert.equal(collection?.url, url, 'Blog collection URL');

@@ -40,10 +40,10 @@ function chooseDateSentence(content, shelf) {
     return null;
   }
   if (shelf === 'currentlyReading') {
-    return `(started on ${content.started})`;
+    return <>(started on <time dateTime={date}>{date}</time>)</>;
   }
 
-  return `(finished on ${content.finished})`;
+  return <>(finished on <time dateTime={date}>{date}</time>)</>;
 }
 
 function GoodreadsBooks({ bookList, shelf }) {
@@ -52,7 +52,7 @@ function GoodreadsBooks({ bookList, shelf }) {
     : bookList.map((content) => {
       const dateSentence = chooseDateSentence(content, shelf);
       return (
-        <StyledBookItem key={content.title}>
+        <StyledBookItem key={content.url}>
           <StyledBookLink href={content.url}>
             {content.title}
             {content.author !== '' ? ` by ${content.author}` : ''}

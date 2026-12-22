@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/diet.yml
       - scripts/diet.js
+      - src/diet-data.js
       - src/diet-sources.json
 
 permissions:

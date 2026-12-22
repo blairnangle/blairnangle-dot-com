@@ -6,8 +6,23 @@ const { visit } = require('unist-util-visit');
 const { createFilePath } = require('gatsby-source-filesystem');
 const { writeMarkdown } = require('./scripts/markdown');
 const { writeFeeds } = require('./scripts/feeds');
+const { publishedDiet, snapshot } = require('./scripts/diet');
 
 const parser = createProcessor({ remarkPlugins: [remarkMath] });
+
+exports.onCreatePage = async ({ page, actions, cache, reporter }) => {
+  if (page.path !== '/diet/' || page.context.diet) return;
+  let diet;
+  try {
+    diet = await publishedDiet();
+  } catch (error) {
+    reporter.warn(`Cannot load diet.json: ${error.message}. Trying cached data or the public lists.`);
+    diet = await cache.get('diet-snapshot') || await snapshot();
+  }
+  await cache.set('diet-snapshot', diet);
+  actions.deletePage(page);
+  actions.createPage({ ...page, context: { ...page.context, diet } });
+};
 
 // Keep the optional field queryable even when no article has been revised.
 exports.createSchemaCustomization = ({ actions }) => {

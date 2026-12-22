@@ -29,6 +29,14 @@ To ensure content is server-side rendered locally (as it is in production):
 `/diet.json` combines the four public lists used by `/diet/`. Run
 `node scripts/diet.js` to print a snapshot locally. `updated` records each
 source's S3 modification time in UTC, not the time the snapshot was built.
+`dateModified` tracks the last observed change to the published lists. It is
+absent until a change is observed for snapshots that predate this field.
+
+Gatsby embeds the latest published snapshot in `/diet/` at build time. If the
+snapshot is unavailable, Gatsby uses its cached copy or fetches the public
+lists directly. A clean build needs one of those sources to succeed. Browsers
+refresh the lists and their JSON-LD together from `/diet.json` after hydration.
+Without JavaScript, readers see the snapshot from the last website build.
 
 The **Information diet** workflow publishes only `diet.json` at 04:37 UTC
 daily, after changes to the generator or sources on `main`, or on manual

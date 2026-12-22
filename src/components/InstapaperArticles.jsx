@@ -27,14 +27,14 @@ function InstapaperArticles({ articleList }) {
   const heading = articleList.length === 0 ? '' : 'Most recently read articles (via Instapaper)';
   const articles = articleList.length === 0 ? ''
     : articleList.map((content) => (
-      <StyledArticleItem key={content.title}>
+      <StyledArticleItem key={content.url}>
         <StyledArticleLink href={content.url}>
           {content.title}
         </StyledArticleLink>
         <DateSpan>
           (read on
           {' '}
-          {content.date_read}
+          <time dateTime={content.date_read}>{content.date_read}</time>
           )
         </DateSpan>
       </StyledArticleItem>

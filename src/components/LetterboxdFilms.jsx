@@ -27,7 +27,7 @@ function LetterboxdFilms({ filmList }) {
   const heading = filmList.length === 0 ? '' : 'Twenty most recently watched films (via Letterboxd)';
   const films = filmList.length === 0 ? ''
     : filmList.map((content) => (
-      <StyledFilmItem key={content.title}>
+      <StyledFilmItem key={content.url}>
         <StyledArticleLink href={content.url}>
           {content.title}
           {' '}
@@ -38,7 +38,7 @@ function LetterboxdFilms({ filmList }) {
         <DateSpan>
           (watched on
           {' '}
-          {content.date}
+          <time dateTime={content.date}>{content.date}</time>
           )
         </DateSpan>
       </StyledFilmItem>

@@ -1,22 +1,13 @@
 const { AbortSignal } = globalThis;
-const { URL } = require('node:url');
+const { isDeepStrictEqual } = require('node:util');
+const { validateList, validateDiet } = require('../src/diet-data');
 const sources = require('../src/diet-sources.json');
 
-async function readList(url, fields) {
+async function readList(name) {
+  const url = sources[name];
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  const records = await response.json();
-  if (!Array.isArray(records)) throw new Error(`${url}: expected a list`);
-
-  // Publish only the fields shown on /diet/. Goodreads dates can be partial or empty.
-  const items = records.map((record, index) => {
-    const keys = ['title', 'url', ...fields];
-    if (!keys.every((key) => typeof record?.[key] === 'string') || !record.title.trim()
-      || !URL.canParse(record.url) || !['http:', 'https:'].includes(new URL(record.url).protocol)) {
-      throw new Error(`${url}: invalid entry at index ${index}`);
-    }
-    return Object.fromEntries(keys.map((key) => [key, record[key]]));
-  });
+  const items = validateList(await response.json(), name);
   const updated = Date.parse(response.headers.get('last-modified'));
   if (!Number.isFinite(updated)) throw new Error(`${url}: missing or invalid Last-Modified`);
   return { items, updated: new Date(updated).toISOString() };
@@ -24,10 +15,10 @@ async function readList(url, fields) {
 
 async function snapshot() {
   const [reading, finished, articles, films] = await Promise.all([
-    readList(sources.currentlyReading, ['author', 'started']),
-    readList(sources.finished, ['author', 'finished']),
-    readList(sources.articles, ['date_read']),
-    readList(sources.films, ['film_year', 'date']),
+    readList('currentlyReading'),
+    readList('finished'),
+    readList('articles'),
+    readList('films'),
   ]);
   return {
     author: 'Blair Nangle',
@@ -44,7 +35,26 @@ async function snapshot() {
   };
 }
 
-snapshot().then((data) => console.log(JSON.stringify(data))).catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+async function publishedDiet({ allowMissing = false } = {}) {
+  const response = await fetch('https://blairnangle.com/diet.json', { signal: AbortSignal.timeout(15000) });
+  if (allowMissing && response.status === 404) return null;
+  if (!response.ok) throw new Error(`diet.json: HTTP ${response.status}`);
+  return validateDiet(await response.json());
+}
+
+async function publish() {
+  const [data, previous] = await Promise.all([snapshot(), publishedDiet({ allowMissing: true })]);
+  // Record when a changed collection is published, ignoring source upload timestamps.
+  const current = validateDiet({ ...data, dateModified: previous?.dateModified });
+  data.dateModified = isDeepStrictEqual(current, previous) ? previous.dateModified : new Date().toISOString();
+  console.log(JSON.stringify(data));
+}
+
+if (require.main === module) {
+  publish().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { publishedDiet, snapshot };
