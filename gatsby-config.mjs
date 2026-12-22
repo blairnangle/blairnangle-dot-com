@@ -26,7 +26,7 @@ const config = {
       options: {
         query: `{
           site { siteMetadata { siteUrl } }
-          allSitePage { nodes { path } }
+          allSitePage { nodes { path pageContext } }
           allMdx(filter: {fields: {type: {eq: "post"}}, frontmatter: {publish: {eq: true}}}) {
             nodes { fields { slug } frontmatter { date updated } }
           }
@@ -34,7 +34,10 @@ const config = {
         resolvePages: ({ allSitePage, allMdx }) => {
           const dates = new Map(allMdx.nodes.map(({ fields, frontmatter }) =>
             [fields.slug, frontmatter.updated || frontmatter.date]));
-          return allSitePage.nodes.map(({ path }) => ({ path, lastmod: dates.get(path) }));
+          return allSitePage.nodes.map(({ path, pageContext }) => ({
+            path,
+            lastmod: path === '/diet/' ? pageContext.diet?.dateModified : dates.get(path),
+          }));
         },
         serialize: ({ path, lastmod }) => ({ url: path, lastmod }),
       },

@@ -29,8 +29,9 @@ To ensure content is server-side rendered locally (as it is in production):
 `/diet.json` combines the four public lists used by `/diet/`. Run
 `node scripts/diet.js` to print a snapshot locally. `updated` records each
 source's S3 modification time in UTC, not the time the snapshot was built.
-`dateModified` tracks the last observed change to the published lists. It is
-absent until a change is observed for snapshots that predate this field.
+`dateModified` tracks content changes, starting with the existing snapshot's
+HTTP `Last-Modified` time for legacy data. It also supplies the collection's
+JSON-LD modification date and sitemap `lastmod`.
 
 Gatsby embeds the latest published snapshot in `/diet/` at build time. If the
 snapshot is unavailable, Gatsby uses its cached copy or fetches the public
@@ -38,11 +39,24 @@ lists directly. A clean build needs one of those sources to succeed. Browsers
 refresh the lists and their JSON-LD together from `/diet.json` after hydration.
 Without JavaScript, readers see the snapshot from the last website build.
 
-The **Information diet** workflow publishes only `diet.json` at 04:37 UTC
-daily, after changes to the generator or sources on `main`, or on manual
-dispatch. It runs independently of Gatsby. If a source fails validation or
-cannot be fetched, the previous snapshot remains available. CloudFront and
-browsers can cache it for up to an hour.
+The **website** workflow refreshes the sources daily at 04:37 UTC and during
+deployments. Scheduled runs compare the new snapshot to the deployed Gatsby
+page data. Unchanged lists only refresh `diet.json`; changes trigger a full
+build from that exact snapshot so HTML, JSON-LD and the sitemap stay in sync.
+Manual dispatch on `main` forces a build. A failed scheduled fetch leaves the
+previous snapshot in place. Routine deployments can fall back to published data.
+
+## IndexNow
+
+Before deployment, CI compares the sitemap's HTML pages with production,
+ignoring generated CSS classes and bundle names. After the CloudFront
+invalidation completes, it submits new and changed URLs to IndexNow using
+the public verification file in `static/`. It skips unchanged pages and
+does not report removals (the deployment retains old S3 objects). Notification
+failures are non-fatal. The CI identity needs `cloudfront:GetInvalidation`
+to wait for invalidation. Run `node --test scripts/publishing.test.mjs` after
+building for offline tests. `node scripts/indexnow.mjs compare changes.json`
+compares against production without submitting URLs.
 
 ## Diagrams
 

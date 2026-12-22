@@ -37,4 +37,9 @@ upload 'public,max-age=3600' --exclude '*' --include 'blog/*/index.md' --content
 upload 'public,max-age=3600' --exclude '*' --include 'feed.json' --content-type 'application/feed+json'
 upload 'public,max-age=0,must-revalidate' "${pages[@]}"
 
-aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" --paths '/*'
+invalidation=$(aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+  --paths '/*' --query 'Invalidation.Id' --output text)
+echo "Created CloudFront invalidation $invalidation"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  echo "invalidation=$invalidation" >> "$GITHUB_OUTPUT"
+fi

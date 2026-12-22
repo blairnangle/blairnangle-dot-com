@@ -1,15 +1,26 @@
 name: website
 
 on:
+  schedule:
+    # The four diet sources refresh at 04:00 UTC.
+    - cron: '37 4 * * *'
+  workflow_dispatch:
   workflow_run:
     workflows: [ infra ]
     types: [ completed ]
     branches: [ main ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: website-production
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     name: Build and deploy
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
 
     steps:
@@ -22,14 +33,28 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Prepare information diet
+        id: diet
+        # A source outage must not prevent an ordinary website deployment.
+        continue-on-error: ${{ github.event_name == 'workflow_run' }}
+        run: |
+          node scripts/diet.js > "$RUNNER_TEMP/diet.json"
+          echo "DIET_SNAPSHOT=$RUNNER_TEMP/diet.json" >> "$GITHUB_ENV"
 
-      - name: Build
-        run: ./build.sh
+      - name: Build and check website
+        id: build
+        if: github.event_name != 'schedule' || steps.diet.outputs.rebuild == 'true'
+        run: |
+          npm ci
+          ./build.sh
+          npm run check:build
+          node --test scripts/publishing.test.mjs
 
-      - name: Check generated website and feeds
-        run: npm run check:build
+      - name: Compare public pages with production
+        id: compare
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs compare "$RUNNER_TEMP/indexnow.json"
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -38,5 +63,22 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
+      - name: Refresh source timestamps only
+        if: github.event_name == 'schedule' && steps.diet.outputs.rebuild == 'false'
+        run: >-
+          aws s3 cp "$DIET_SNAPSHOT" s3://blairnangle.com/diet.json
+          --content-type application/json --cache-control public,max-age=3600
+
       - name: Deploy
-        run: ./deploy.sh public blairnangle.com ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        id: deploy
+        if: steps.build.outcome == 'success'
+        run: |
+          if [[ -n "$DIET_SNAPSHOT" ]]; then cp "$DIET_SNAPSHOT" public/diet.json; fi
+          ./deploy.sh public blairnangle.com ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+
+      - name: Notify IndexNow after deployment
+        if: steps.deploy.outcome == 'success' && steps.compare.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          aws cloudfront wait invalidation-completed --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" --id "${{ steps.deploy.outputs.invalidation }}"
+          node scripts/indexnow.mjs submit "$RUNNER_TEMP/indexnow.json"

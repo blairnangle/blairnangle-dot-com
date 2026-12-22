@@ -59,6 +59,9 @@ async function checkSitemap() {
       const post = posts.get(url);
       if (post) {
         assert.equal(Date.parse(entry.lastmod?.[0]), new Date(post.updated || post.date).getTime(), `${url}: lastmod`);
+      } else if (url === `${siteUrl}/diet/`) {
+        const { diet } = JSON.parse(read('page-data/diet/page-data.json')).result.pageContext;
+        assert.equal(entry.lastmod?.[0], diet.dateModified, 'Diet sitemap lastmod');
       }
     }
   }

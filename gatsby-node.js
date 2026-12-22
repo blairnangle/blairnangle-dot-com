@@ -7,17 +7,22 @@ const { createFilePath } = require('gatsby-source-filesystem');
 const { writeMarkdown } = require('./scripts/markdown');
 const { writeFeeds } = require('./scripts/feeds');
 const { publishedDiet, snapshot } = require('./scripts/diet');
+const { validateDiet } = require('./src/diet-data');
 
 const parser = createProcessor({ remarkPlugins: [remarkMath] });
 
 exports.onCreatePage = async ({ page, actions, cache, reporter }) => {
   if (page.path !== '/diet/' || page.context.diet) return;
   let diet;
-  try {
-    diet = await publishedDiet();
-  } catch (error) {
-    reporter.warn(`Cannot load diet.json: ${error.message}. Trying cached data or the public lists.`);
-    diet = await cache.get('diet-snapshot') || await snapshot();
+  if (process.env.DIET_SNAPSHOT) {
+    diet = validateDiet(JSON.parse(await fs.readFile(process.env.DIET_SNAPSHOT, 'utf8')));
+  } else {
+    try {
+      diet = await publishedDiet();
+    } catch (error) {
+      reporter.warn(`Cannot load diet.json: ${error.message}. Trying cached data or the public lists.`);
+      diet = await cache.get('diet-snapshot') || await snapshot();
+    }
   }
   await cache.set('diet-snapshot', diet);
   actions.deletePage(page);
