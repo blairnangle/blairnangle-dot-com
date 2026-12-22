@@ -51,6 +51,38 @@ resource "aws_cloudfront_distribution" "cdn" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.headers.id
   }
 
+  # Only canonical article paths need negotiation. Assets and explicit index.md
+  # requests continue through the default behaviour without invoking functions.
+  ordered_cache_behavior {
+    path_pattern               = "/blog/*/"
+    target_origin_id           = "S3-${var.domain}"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    viewer_protocol_policy     = "redirect-to-https"
+    min_ttl                    = 0
+    default_ttl                = 3600
+    max_ttl                    = 31536000
+    compress                   = true
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.headers.id
+
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.article_request.arn
+    }
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.article_response.arn
+    }
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
@@ -79,4 +111,18 @@ resource "aws_cloudfront_distribution" "cdn" {
     prefix          = "access-logs/"
     include_cookies = true
   }
+}
+
+resource "aws_cloudfront_function" "article_request" {
+  name    = "blairnangle-article-request"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/article-request.js")
+}
+
+resource "aws_cloudfront_function" "article_response" {
+  name    = "blairnangle-article-response"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/article-response.js")
 }

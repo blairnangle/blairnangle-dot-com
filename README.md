@@ -85,6 +85,19 @@ posts) and `/blog/<slug>/index.md` for each published post. Each article's
 HTML advertises its Markdown URL with `rel="alternate"`. The exports are
 generated after the production build, not by the development server.
 
+CloudFront also serves Markdown at the canonical article URL when explicitly
+requested:
+
+```sh
+curl -H 'Accept: text/markdown' https://blairnangle.com/blog/hyperloglog/
+```
+
+Without an explicit Markdown preference, including `Accept: */*` or equal
+weights for HTML and Markdown, the response is HTML. CloudFront rewrites the
+URI before its cache lookup and adds `Vary: Accept` for downstream caches.
+Run `node --test infra/article-negotiation.test.mjs` to test the edge handlers
+locally. Gatsby's local server only supports the explicit `index.md` URL.
+
 Keep images alongside `index.mdx`. For an imported SVG, put the description
 in `aria-label` on the component so the Markdown export can reuse it as alt
 text. Without a label, the export uses the filename.

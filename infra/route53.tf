@@ -60,7 +60,8 @@ resource "aws_route53_record" "txt_verification" {
     var.zoho_email_txt_verification_record_value,
     var.zoho_spf_txt_verification_record_value,
     var.keybase_txt_verification_record_value,
-    var.brave_rewards_txt_verification_record_value
+    var.brave_rewards_txt_verification_record_value,
+    "google-site-verification=0ZAVCw6Dh0YMBKks9CR6UOopexAEsU9fVtVkBgY3HmU"
   ]
 }
 

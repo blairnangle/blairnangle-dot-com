@@ -2,6 +2,14 @@
 
 ## Gotchas
 
+### Google Search Console
+
+The `blairnangle.com` Domain property uses the public `google-site-verification`
+TXT value in the apex record set in `route53.tf`.
+After deployment, check `dig +short TXT blairnangle.com`, click **Verify** in
+Search Console, and submit `https://blairnangle.com/sitemap-index.xml`.
+Keep the DNS entry in place after verification.
+
 ### Name Servers on Registered Domain
 
 If hosted zone is destroyed and re-provisioned, new name server records are associated with the new hosted zone.
