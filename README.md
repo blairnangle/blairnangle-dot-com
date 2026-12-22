@@ -68,6 +68,13 @@ Commit both the `.excalidraw` source and the generated `.excalidraw.svg`. The
 render step uses a headless browser locally (via the `puppeteer` dev
 dependency), so the production build only ever consumes the committed SVG.
 
+## Article dates
+
+Keep `date` as the original publication date. For a substantive revision, add
+`updated: "YYYY-MM-DD"` to the post's frontmatter. This sets the modification
+date in JSON-LD and Open Graph. Sitemap `lastmod` uses `updated` when present
+and otherwise uses the publication date. Rebuilding does not advance either date.
+
 ## Checking the production build
 
 Run `npm run check:build` after `./build.sh`. This checks the files in `public/`

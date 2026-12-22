@@ -44,10 +44,16 @@ function PostTemplate({ data, children }) {
 export default PostTemplate;
 
 export function Head({ data, location }) {
-  const { title, excerpt, date } = data.mdx.frontmatter;
+  const { title, excerpt, date, updated } = data.mdx.frontmatter;
   return (
     <>
-      <Seo title={title} description={excerpt} pathname={location.pathname} datePublished={date} />
+      <Seo
+        title={title}
+        description={excerpt}
+        pathname={location.pathname}
+        datePublished={date}
+        dateModified={updated}
+      />
       {data.mdx.fields.hasMath && <link rel="stylesheet" href="/katex/katex.min.css" />}
       {data.mdx.fields.hasCode && <link rel="stylesheet" href="/prism.css" />}
     </>
@@ -64,6 +70,7 @@ export const query = graphql`
       frontmatter {
         title
         date
+        updated
         excerpt
       }
     }

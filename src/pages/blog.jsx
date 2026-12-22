@@ -25,13 +25,14 @@ function BlogPage(props) {
 
 export default BlogPage;
 
-export function Head({ location }) {
-  return <Seo pathname={location.pathname} />;
+export function Head({ data, location }) {
+  const posts = data.allMdx.edges.map(({ node }) => ({ slug: node.fields.slug, title: node.frontmatter.title }));
+  return <Seo pathname={location.pathname} posts={posts} />;
 }
 
 export const query = graphql`{
   allMdx(
-    filter: {frontmatter: {publish: {eq: true}}}
+    filter: {fields: {type: {eq: "post"}}, frontmatter: {publish: {eq: true}}}
     sort: {frontmatter: {date: DESC}}
   ) {
     edges {

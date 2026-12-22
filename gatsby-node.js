@@ -9,6 +9,11 @@ const { writeFeeds } = require('./scripts/feeds');
 
 const parser = createProcessor({ remarkPlugins: [remarkMath] });
 
+// Keep the optional field queryable even when no article has been revised.
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes('type MdxFrontmatter { updated: Date @dateformat }');
+};
+
 exports.onPostBuild = async ({ graphql }) => {
   const { data, errors } = await graphql(`
     {

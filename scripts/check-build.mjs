@@ -22,6 +22,14 @@ for (const file of globSync('**/*.{md,mdx}', { cwd: source })) {
   const slug = file.replace(/\.mdx?$/, '').replace(/\/index$/, '');
   const url = `${siteUrl}/blog/${slug}/`;
   assert(!posts.has(url), `Duplicate post: ${url}`);
+  if (data.updated != null) {
+    const updated = new Date(data.updated);
+    assert(Number.isFinite(updated.getTime()) && updated >= new Date(data.date), `${url}: invalid revision date`);
+    assert(updated <= new Date(), `${url}: revision date in the future`);
+    if (!(data.updated instanceof Date)) {
+      assert.equal(data.updated, updated.toISOString().slice(0, 10), `${url}: expected updated: "YYYY-MM-DD"`);
+    }
+  }
   posts.set(url, data);
 }
 assert(posts.size, 'No published posts found');
@@ -45,7 +53,14 @@ async function checkSitemap() {
   for (const { loc } of sitemapindex.sitemap) {
     assert(loc[0].startsWith(`${siteUrl}/`), `Unexpected sitemap: ${loc[0]}`);
     const { urlset } = await parseStringPromise(read(new URL(loc[0]).pathname.slice(1)));
-    locations.push(...urlset.url.map((entry) => entry.loc[0]));
+    for (const entry of urlset.url) {
+      const url = entry.loc[0];
+      locations.push(url);
+      const post = posts.get(url);
+      if (post) {
+        assert.equal(Date.parse(entry.lastmod?.[0]), new Date(post.updated || post.date).getTime(), `${url}: lastmod`);
+      }
+    }
   }
   checkIndex('Sitemap', locations, urls);
 }
@@ -74,12 +89,36 @@ function checkPage(url, $) {
   $('a[href], img[src]').each((_, el) => checkLink(el.attribs.href ?? el.attribs.src, url));
   const schemas = $('script[type="application/ld+json"]').toArray().map((el) => JSON.parse($(el).text()));
   const post = posts.get(url);
+  if (post || url === `${siteUrl}/` || url === `${siteUrl}/blog/`) {
+    const publisher = schemas[0]?.publisher;
+    assert.equal(publisher?.['@id'], `${siteUrl}/about/#person`, `${url}: publisher`);
+    assert.equal((schemas[0].author || publisher)['@type'], 'Person', `${url}: publisher type`);
+  }
   if (post) {
     const schema = schemas.find((item) => item['@type'] === 'BlogPosting');
     assert.equal(schema?.mainEntityOfPage, url, `${url}: BlogPosting URL`);
     assert.equal(schema.headline, post.title, `${url}: headline`);
     assert.equal(Date.parse(schema.datePublished), new Date(post.date).getTime(), `${url}: publication date`);
+    assert.equal($('meta[property="article:published_time"]').attr('content'), schema.datePublished, `${url}: OG date`);
+    const modified = $('meta[property="article:modified_time"]').attr('content');
+    assert.equal(modified, schema.dateModified, `${url}: OG modification date`);
+    if (post.updated) {
+      assert.equal(Date.parse(modified), new Date(post.updated).getTime(), `${url}: modification date`);
+    } else {
+      assert.equal(modified, undefined, `${url}: unexpected modification date`);
+    }
     assert.equal($('link[type="text/markdown"][rel=alternate]').attr('href'), `${url}index.md`, `${url}: Markdown`);
+  } else if (url === `${siteUrl}/blog/`) {
+    const collection = schemas.find((item) => item['@type'] === 'CollectionPage');
+    assert.equal(collection?.url, url, 'Blog collection URL');
+    const list = collection.mainEntity;
+    assert.equal(list['@type'], 'ItemList');
+    assert.equal(list.numberOfItems, posts.size);
+    const links = $('main li a').toArray().map((el) => new URL(el.attribs.href, url).href);
+    checkIndex('Blog listing', links);
+    assert.deepEqual(list.itemListElement, links.map((href, index) => ({
+      '@type': 'ListItem', position: index + 1, name: posts.get(href).title, url: href,
+    })));
   } else if (url === `${siteUrl}/` || url === `${siteUrl}/about/`) {
     const type = url === `${siteUrl}/` ? 'WebSite' : 'Person';
     assert(schemas.some((item) => item['@type'] === type && item.url === url), `${url}: missing ${type}`);
