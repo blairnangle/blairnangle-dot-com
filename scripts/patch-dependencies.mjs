@@ -27,6 +27,13 @@ appendIfMissing(
 export { decodeUriComponent as 'module.exports' };`,
 );
 
+// css-select 4 and 5 use domutils as their adapter. Version 4 dropped this re-export.
+appendIfMissing(
+  'node_modules/domutils/dist/index.js',
+  `${MARKER} Restore the selector adapter used by Gatsby and Cheerio
+export { isTag } from 'domhandler';`,
+);
+
 // file-type@21+ renamed fromFile/fromBuffer and dropped the default export;
 // restore file-type@16 aliases for gatsby-core-utils and gatsby-source-filesystem.
 appendIfMissing(
